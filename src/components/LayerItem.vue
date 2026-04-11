@@ -1,29 +1,28 @@
 <script setup>
-import { ref } from 'vue'
+import { computed, onMounted } from 'vue'
 
-const layers = [
-  {
-    id: 1,
-    name: '河川水位測站位置圖_現存站_2',
-    groupId: 78,
-    category: '監測',
-    createTime: '2021-03-30T14:51:47.897',
+const props = defineProps({
+  layerItems: {
+    type: Array,
+    default: () => []
+  }
+});
+
+const emit = defineEmits(['update:allSelected']);
+
+const isAllSelected = computed({
+  get() {
+    return props.layerItems.length > 0 && props.layerItems.every(item => item.isSelected);
   },
-  {
-    id: 2,
-    name: '河川水位測站位置圖_現存站_1',
-    groupId: 78,
-    category: '監測',
-    createTime: '2021-03-30T14:43:40.363',
-  },
-  {
-    id: 3,
-    name: '20210326Shp_3',
-    groupId: 78,
-    category: '基礎',
-    createTime: '2021-03-26T14:47:28.880',
-  },
-]
+
+  set(value) {
+    emit('update:allSelected', value)
+  }
+});
+
+onMounted(() => {
+  console.log('Layer Items: ', props.layerItems);
+});
 </script>
 
 <template>
@@ -31,7 +30,7 @@ const layers = [
     <div class="layerItem__top">
       <div class="layerItem__top__selectAll">
         <label for="selectAll">全選</label>
-        <input type="checkbox" id="selectAll" />
+        <input type="checkbox" v-model="isAllSelected" id="selectAll" />
       </div>
       <div class="layerItem__top__buttons">
         <button>刪除圖層</button>
@@ -50,9 +49,9 @@ const layers = [
         </tr>
       </thead>
       <tbody>
-        <tr v-for="item in layers">
+        <tr v-for="item in layerItems" :key="item.id">
           <td>
-            <input type="checkbox" id="selectLayer" />
+            <input type="checkbox" v-model="item.isSelected" id="selectLayer" />
           </td>
           <td>{{ item.name }}</td>
           <td class="text-center">{{ item.category }}</td>
