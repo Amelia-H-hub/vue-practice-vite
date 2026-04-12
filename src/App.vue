@@ -4,12 +4,16 @@ import axios from 'axios';
 import dayjs from 'dayjs';
 import LayerGroup from '@/components/LayerGroup.vue';
 import LayerItem from '@/components/LayerItem.vue'
+import LayerForm from './components/LayerForm.vue';
 
 const parentLayerGroups = ref([]);
 const layerGroups = ref([]);
 const joinedLayers = ref([]);
 const layers = ref([]);
 const selectedLayerGroupId = ref(null);
+const isOpenModal = ref(false);
+const modalMethod = ref('');
+const selectedLayerData = ref(null);
 
 const getParentLayerGroups = async () => {
   try {
@@ -80,6 +84,41 @@ const handleAllSelected = (value) => {
   })
 };
 
+const handleOpenModal = (method, data = null) => {
+  console.log('Open Modal: ', method, data);
+  modalMethod.value = method;
+
+  if (method === 'edit' && data) {
+    selectedLayerData.value = { ...data };
+  } else {
+    selectedLayerData.value = {
+      id: layers.value.length + 1,
+      name: '',
+      groupId: selectedLayerGroupId.value,
+      category: ''
+    }
+  };
+
+  isOpenModal.value = true;
+};
+
+const handleLayerFormSubmit = (payload) => {
+  if (payload.method === 'create') {
+    const newLayer = {
+      ...payload.data,
+      createTime: dayjs().format('YYYY/MM/DD HH:mm'),
+      isSelected: false
+    };
+    layers.value.push(newLayer);
+  } else {
+    const index = layers.value.findIndex(item => item.id === payload.data.id);
+    if (index !== -1) {
+      layers.value.splice(index, 1, { ...payload.data });
+    };
+  }
+  console.log('Form Submitted: ', payload);
+}
+
 onMounted(async () => {
   await getParentLayerGroups();
   await getLayerGroups();
@@ -90,8 +129,23 @@ onMounted(async () => {
 
 <template>
   <div class="layout">
-    <LayerGroup :layerGroups="joinedLayers" @selectLayerGroup="handleLayerGroupSelect" class="layout__layerGroup" />
-    <LayerItem :layerItems="filteredLayerItems" @update:allSelected="handleAllSelected" class="layout__layerItem" />
+    <LayerGroup
+      :layerGroups="joinedLayers"
+      @selectLayerGroup="handleLayerGroupSelect"
+      class="layout__layerGroup" />
+    <LayerItem
+      :layerItems="filteredLayerItems"
+      @update:allSelected="handleAllSelected"
+      @createLayer="handleOpenModal"
+      @editLayer="handleOpenModal"
+      class="layout__layerItem" />
+    <LayerForm
+      :isOpen="isOpenModal"
+      :method="modalMethod"
+      :layerData="selectedLayerData"
+      @submit="handleLayerFormSubmit"
+      @closeModal="isOpenModal = false"
+    />
   </div>
 </template>
 
