@@ -8,7 +8,7 @@ const props = defineProps({
   }
 });
 
-const emit = defineEmits(['update:allSelected']);
+const emit = defineEmits(['update:allSelected', 'createLayer', 'editLayer']);
 
 const isAllSelected = computed({
   get() {
@@ -19,6 +19,14 @@ const isAllSelected = computed({
     emit('update:allSelected', value)
   }
 });
+
+const createLayer = () => {
+  emit('createLayer', 'create');
+};
+
+const editLayer = (layerItem) => {
+  emit('editLayer', 'edit', layerItem);
+};
 
 onMounted(() => {
   console.log('Layer Items: ', props.layerItems);
@@ -34,11 +42,11 @@ onMounted(() => {
       </div>
       <div class="layerItem__top__buttons">
         <button>刪除圖層</button>
-        <button>新增圖層</button>
+        <button @click="createLayer">新增圖層</button>
       </div>
     </div>
 
-    <table>
+    <table v-if="layerItems && layerItems.length > 0">
       <thead>
         <tr>
           <th style="width: 20px"></th>
@@ -57,17 +65,21 @@ onMounted(() => {
           <td class="text-center">{{ item.category }}</td>
           <td class="text-center">{{ item.createTime }}</td>
           <td class="text-center">
-            <button>編輯</button>
+            <button @click="editLayer(item)">編輯</button>
           </td>
         </tr>
       </tbody>
     </table>
+
+    <div v-else>
+      <p>群組內無圖層</p>
+    </div>
   </div>
 </template>
 
 <style lang="scss" scoped>
 .layerItem {
-  padding: 10px;
+  padding: 15px;
   width: 100%;
 
   &__top {
@@ -88,6 +100,7 @@ onMounted(() => {
 
   table {
     width: 100%;
+    margin-top: 10px;
 
     th {
       text-align: center;
