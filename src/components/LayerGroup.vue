@@ -45,12 +45,12 @@ const handleLayerGroupClick = (parentId, groupId) => {
 
 <style lang="scss" scoped>
 .accordion {
-  padding: 4px;
+  padding: 10px 4px;
   background: none;
 
   &__header {
     position: relative;
-    padding-left: 30px;
+    padding-left: 25px;
     width: 100%;
     padding-top: 10px;
     padding-bottom: 10px;
@@ -84,13 +84,14 @@ const handleLayerGroupClick = (parentId, groupId) => {
   }
 
   &__panel {
-    padding: 0 18px;
     background-color: white;
     display: none;
     overflow: hidden;
 
     &__item {
-      padding: 5px 0px;
+      padding-top: 5px;
+      padding-bottom: 5px;
+      padding-left: 25px;
 
       &:hover {
         background-color: #a6ccfb;
