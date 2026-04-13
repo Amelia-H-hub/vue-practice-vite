@@ -4,8 +4,8 @@ import { ref } from 'vue';
 const props = defineProps({
   layerGroups: {
     type: Array,
-    default: () => []
-  }
+    default: () => [],
+  },
 });
 
 const emit = defineEmits(['selectLayerGroup']);
@@ -13,7 +13,7 @@ const emit = defineEmits(['selectLayerGroup']);
 const selectedItem = ref('');
 
 const expandAuthority = (id) => {
-  const target = props.layerGroups.find(item => item.id === id);
+  const target = props.layerGroups.find((item) => item.id === id);
   target.isExpanded = !target.isExpanded;
 };
 
@@ -21,24 +21,29 @@ const handleLayerGroupClick = (parentId, groupId) => {
   selectedItem.value = `${parentId}-${groupId}`;
   emit('selectLayerGroup', groupId);
 };
-
 </script>
 
 <template>
   <div class="accordion" v-if="layerGroups && layerGroups.length > 0">
     <div v-for="item in layerGroups" :key="item.id">
-      <button class="accordion__header" :class="{ 'accordion__header--active': item.isExpanded }"
-        @click="expandAuthority(item.id)">
+      <button
+        class="accordion__header"
+        :class="{ 'accordion__header--active': item.isExpanded }"
+        @click="expandAuthority(item.id)"
+      >
         {{ item.name }}
       </button>
       <div class="accordion__panel">
-        <div v-for="subLayer in item.subLayers" :key="subLayer.id" @click="handleLayerGroupClick(item.id, subLayer.id)"
+        <div
+          v-for="subLayer in item.subLayers"
+          :key="subLayer.id"
+          @click="handleLayerGroupClick(item.id, subLayer.id)"
           class="accordion__panel__item"
-          :class="{ 'accordion__panel--active': selectedItem === `${item.id}-${subLayer.id}` }">
+          :class="{ 'accordion__panel--active': selectedItem === `${item.id}-${subLayer.id}` }"
+        >
           <p>{{ subLayer.name }}</p>
         </div>
       </div>
-
     </div>
   </div>
 </template>
@@ -50,13 +55,13 @@ const handleLayerGroupClick = (parentId, groupId) => {
 
   &__header {
     position: relative;
-    padding-left: 25px;
     width: 100%;
     padding-top: 10px;
     padding-bottom: 10px;
+    padding-left: 25px;
     background: none;
-    text-align: left;
     border: none;
+    text-align: left;
     outline: none;
     transition: 0.4s;
 
@@ -77,7 +82,7 @@ const handleLayerGroupClick = (parentId, groupId) => {
         content: '-';
       }
 
-      &+.accordion__panel {
+      & + .accordion__panel {
         display: block;
       }
     }
