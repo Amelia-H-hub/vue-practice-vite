@@ -4,85 +4,95 @@ import { ref, watch } from 'vue';
 const props = defineProps({
   isOpen: {
     type: Boolean,
-    default: false
+    default: false,
   },
   method: {
     type: String,
-    default: 'create'
+    default: 'create',
   },
   layerData: {
     type: Object,
-    default: null
-  }
+    default: null,
+  },
 });
 
 const emit = defineEmits(['closeModal', 'submit']);
 
 const localData = ref({
   name: '',
-  category: ''
+  category: '',
 });
 
-watch(() => props.layerData, (newData) => {
-  if (newData) {
-    localData.value = { ...newData };
-  } else {
-    localData.value = {
-      name: '',
-      category: ''
-    };
-  }
-}, {immediate: true});
+watch(
+  () => props.layerData,
+  (newData) => {
+    if (newData) {
+      localData.value = { ...newData };
+    } else {
+      localData.value = {
+        name: '',
+        category: '',
+      };
+    }
+  },
+  { immediate: true },
+);
 
 const categoryOptions = [
   { value: '0', label: '基礎' },
   { value: '1', label: '警戒' },
-  { value: '2', label: '監測'}
+  { value: '2', label: '監測' },
 ];
 
 const handleSubmit = () => {
   if (props.method === 'create') {
     localData.value = {
       ...localData.value,
-      createTime: new Date().toISOString()
-    }
+      createTime: new Date().toISOString(),
+    };
   }
 
   emit('submit', {
     method: props.method,
-    data: localData.value
+    data: localData.value,
   });
-}
+};
 
 const handleCancel = () => {
   emit('closeModal');
-}
+};
 </script>
 
 <template>
-<div class="formMask" v-if="isOpen">
-  <div class="formMask__modal">
-    <h2>{{ method === 'create' ? '新增圖層' : '編輯圖層' }}</h2>
-    <form @submit.prevent="handleSubmit">
-      <div class="formMask__modal__body">
-        <div class="formMask__modal__body__field">
-          <label for="layerName">圖層名稱</label>
-          <input v-model="localData.name" type="text" id="layerName" required>
+  <div class="formMask" v-if="isOpen">
+    <div class="formMask__modal">
+      <h2>{{ method === 'create' ? '新增圖層' : '編輯圖層' }}</h2>
+      <form @submit.prevent="handleSubmit">
+        <div class="formMask__modal__body">
+          <div class="formMask__modal__body__field">
+            <label for="layerName">圖層名稱</label>
+            <input v-model="localData.name" type="text" id="layerName" required />
+          </div>
+          <div class="formMask__modal__body__field">
+            <label for="layerType">圖層類別</label>
+            <select v-model="localData.category" id="layerType" required>
+              <option
+                v-for="category in categoryOptions"
+                :key="category.value"
+                :value="category.label"
+              >
+                {{ category.label }}
+              </option>
+            </select>
+          </div>
         </div>
-        <div class="formMask__modal__body__field">
-          <label for="layerType">圖層類別</label>
-          <select v-model="localData.category" id="layerType" required>
-            <option v-for="category in categoryOptions" :key="category.value" :value="category.label">{{ category.label}}</option>
-          </select>
+        <div class="formMask__modal__buttons">
+          <button type="submit">{{ method === 'create' ? '新增' : '更新' }}</button>
+          <button @click="handleCancel" type="button">取消</button>
         </div>
-      </div>
-      <div class="formMask__modal__buttons">
-        <button type="submit">{{ method === 'create' ? '新增' : '更新' }}</button>
-        <button @click="handleCancel" type="button">取消</button>
-      </div>
-    </form>
+      </form>
+    </div>
   </div>
-</div>
 </template>
 
 <style lang="scss" scoped>
