@@ -6,6 +6,10 @@ const props = defineProps({
     type: Array,
     default: () => [],
   },
+  selectedLayerGroupId: {
+    type: Number,
+    default: null,
+  },
 });
 
 const emit = defineEmits(['update:allSelected', 'createLayer', 'editLayer', 'deleteLayer']);
@@ -27,6 +31,10 @@ const createLayer = () => {
 const editLayer = (layerItem) => {
   emit('editLayer', 'edit', layerItem);
 };
+
+const isCreateDisabled = computed(() => {
+  return !props.selectedLayerGroupId;
+});
 
 const hasSelection = computed(() => {
   return props.layerItems.some((item) => item.isSelected);
@@ -50,7 +58,7 @@ const deleteLayer = () => {
       </div>
       <div class="layerItem__top__buttons">
         <button @click="deleteLayer" :disabled="!hasSelection">刪除圖層</button>
-        <button @click="createLayer">新增圖層</button>
+        <button @click="createLayer" :disabled="isCreateDisabled">新增圖層</button>
       </div>
     </div>
 

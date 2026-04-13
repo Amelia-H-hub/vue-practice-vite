@@ -139,6 +139,7 @@ onMounted(async () => {
     />
     <LayerItem
       :layerItems="filteredLayerItems"
+      :selectedLayerGroupId="selectedLayerGroupId"
       @update:allSelected="handleAllSelected"
       @createLayer="handleOpenModal"
       @editLayer="handleOpenModal"
