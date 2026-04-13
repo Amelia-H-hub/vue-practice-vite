@@ -1,11 +1,7 @@
 <script setup>
-import { ref, watch } from 'vue';
+import { onMounted, ref, watch } from 'vue';
 
 const props = defineProps({
-  isOpen: {
-    type: Boolean,
-    default: false,
-  },
   method: {
     type: String,
     default: 'create',
@@ -22,21 +18,6 @@ const localData = ref({
   name: '',
   category: '',
 });
-
-watch(
-  () => props.layerData,
-  (newData) => {
-    if (newData) {
-      localData.value = { ...newData };
-    } else {
-      localData.value = {
-        name: '',
-        category: '',
-      };
-    }
-  },
-  { immediate: true },
-);
 
 const categoryOptions = [
   { value: '0', label: '基礎' },
@@ -61,10 +42,21 @@ const handleSubmit = () => {
 const handleCancel = () => {
   emit('closeModal');
 };
+
+onMounted(() => {
+  if (props.layerData) {
+    localData.value = { ...props.layerData };
+  } else {
+    localData.value = {
+      name: '',
+      category: '',
+    };
+  }
+});
 </script>
 
 <template>
-  <div class="formMask" v-if="isOpen">
+  <div class="formMask">
     <div class="formMask__modal">
       <h2>{{ method === 'create' ? '新增圖層' : '編輯圖層' }}</h2>
       <form @submit.prevent="handleSubmit">
@@ -87,7 +79,7 @@ const handleCancel = () => {
           </div>
         </div>
         <div class="formMask__modal__buttons">
-          <button type="submit">{{ method === 'create' ? '新增' : '更新' }}</button>
+          <button type="submit">確認</button>
           <button @click="handleCancel" type="button">取消</button>
         </div>
       </form>

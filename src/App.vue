@@ -4,7 +4,7 @@ import axios from 'axios';
 import dayjs from 'dayjs';
 import LayerGroup from '@/components/LayerGroup.vue';
 import LayerItem from '@/components/LayerItem.vue';
-import LayerForm from './components/LayerForm.vue';
+import LayerForm from '@/components/LayerForm.vue';
 
 const parentLayerGroups = ref([]);
 const layerGroups = ref([]);
@@ -147,7 +147,7 @@ onMounted(async () => {
       class="layout__layerItem"
     />
     <LayerForm
-      :isOpen="isOpenModal"
+      v-if="isOpenModal"
       :method="modalMethod"
       :layerData="selectedLayerData"
       @submit="handleLayerFormSubmit"
