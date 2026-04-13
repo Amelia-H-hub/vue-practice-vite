@@ -1,23 +1,23 @@
 <script setup>
-import { computed, onMounted } from 'vue'
+import { computed, onMounted } from 'vue';
 
 const props = defineProps({
   layerItems: {
     type: Array,
-    default: () => []
-  }
+    default: () => [],
+  },
 });
 
-const emit = defineEmits(['update:allSelected', 'createLayer', 'editLayer']);
+const emit = defineEmits(['update:allSelected', 'createLayer', 'editLayer', 'deleteLayer']);
 
 const isAllSelected = computed({
   get() {
-    return props.layerItems.length > 0 && props.layerItems.every(item => item.isSelected);
+    return props.layerItems.length > 0 && props.layerItems.every((item) => item.isSelected);
   },
 
   set(value) {
-    emit('update:allSelected', value)
-  }
+    emit('update:allSelected', value);
+  },
 });
 
 const createLayer = () => {
@@ -28,9 +28,17 @@ const editLayer = (layerItem) => {
   emit('editLayer', 'edit', layerItem);
 };
 
-onMounted(() => {
-  console.log('Layer Items: ', props.layerItems);
+const hasSelection = computed(() => {
+  return props.layerItems.some((item) => item.isSelected);
 });
+
+const deleteLayer = () => {
+  const selectedIds = props.layerItems.filter((item) => item.isSelected).map((item) => item.id);
+
+  if (selectedIds.length > 0) {
+    emit('deleteLayer', selectedIds);
+  }
+};
 </script>
 
 <template>
@@ -41,7 +49,7 @@ onMounted(() => {
         <input type="checkbox" v-model="isAllSelected" id="selectAll" />
       </div>
       <div class="layerItem__top__buttons">
-        <button>刪除圖層</button>
+        <button @click="deleteLayer" :disabled="!hasSelection">刪除圖層</button>
         <button @click="createLayer">新增圖層</button>
       </div>
     </div>

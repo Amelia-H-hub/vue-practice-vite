@@ -3,7 +3,7 @@ import { ref, onMounted, computed } from 'vue';
 import axios from 'axios';
 import dayjs from 'dayjs';
 import LayerGroup from '@/components/LayerGroup.vue';
-import LayerItem from '@/components/LayerItem.vue'
+import LayerItem from '@/components/LayerItem.vue';
 import LayerForm from './components/LayerForm.vue';
 
 const parentLayerGroups = ref([]);
@@ -19,7 +19,6 @@ const getParentLayerGroups = async () => {
   try {
     const response = await axios.get('../public/data/ParentLayerGroups.json');
     parentLayerGroups.value = response.data;
-    console.log('Parent Layer Groups: ', parentLayerGroups.value);
   } catch (error) {
     console.error('Failed getting parent layer group data: ', error);
   }
@@ -29,7 +28,6 @@ const getLayerGroups = async () => {
   try {
     const response = await axios.get('../public/data/LayerGroups.json');
     layerGroups.value = response.data;
-    console.log('Layer Groups: ', layerGroups.value)
   } catch (error) {
     console.error('Failed getting layer groups: ', error);
   }
@@ -37,35 +35,34 @@ const getLayerGroups = async () => {
 
 const getLayers = async () => {
   try {
-    const response = await axios.get('../public/data/Layers.json')
-    layers.value = response.data.map(item => {
+    const response = await axios.get('../public/data/Layers.json');
+    layers.value = response.data.map((item) => {
       const formattedTime = dayjs(item.createTime).format('YYYY/MM/DD HH:mm');
       return {
         ...item,
         createTime: formattedTime,
-        isSelected: false
-      }
+        isSelected: false,
+      };
     });
   } catch (error) {
     console.error('Failed getting layers data: ', error);
   }
-}
+};
 
 const joinLayerGroups = () => {
-  const joinedData = parentLayerGroups.value.map(item => {
-    const subLayers = layerGroups.value.filter(subItem => {
+  const joinedData = parentLayerGroups.value.map((item) => {
+    const subLayers = layerGroups.value.filter((subItem) => {
       return subItem.parentId === item.id;
     });
 
     return {
       ...item,
       subLayers: subLayers,
-      isExpanded: false
+      isExpanded: false,
     };
   });
 
   joinedLayers.value = joinedData;
-  console.log('Joined Data: ', joinedLayers);
 };
 
 const handleLayerGroupSelect = (groupId) => {
@@ -75,17 +72,16 @@ const handleLayerGroupSelect = (groupId) => {
 const filteredLayerItems = computed(() => {
   if (!selectedLayerGroupId.value) [];
 
-  return layers.value.filter(layerItem => layerItem.groupId === selectedLayerGroupId.value);
+  return layers.value.filter((layerItem) => layerItem.groupId === selectedLayerGroupId.value);
 });
 
 const handleAllSelected = (value) => {
-  filteredLayerItems.value.forEach(item => {
+  filteredLayerItems.value.forEach((item) => {
     item.isSelected = value;
-  })
+  });
 };
 
 const handleOpenModal = (method, data = null) => {
-  console.log('Open Modal: ', method, data);
   modalMethod.value = method;
 
   if (method === 'edit' && data) {
@@ -95,9 +91,9 @@ const handleOpenModal = (method, data = null) => {
       id: layers.value.length + 1,
       name: '',
       groupId: selectedLayerGroupId.value,
-      category: ''
-    }
-  };
+      category: '',
+    };
+  }
 
   isOpenModal.value = true;
 };
@@ -107,17 +103,24 @@ const handleLayerFormSubmit = (payload) => {
     const newLayer = {
       ...payload.data,
       createTime: dayjs().format('YYYY/MM/DD HH:mm'),
-      isSelected: false
+      isSelected: false,
     };
     layers.value.push(newLayer);
   } else {
-    const index = layers.value.findIndex(item => item.id === payload.data.id);
+    const index = layers.value.findIndex((item) => item.id === payload.data.id);
     if (index !== -1) {
       layers.value.splice(index, 1, { ...payload.data });
-    };
+    }
   }
-  console.log('Form Submitted: ', payload);
-}
+
+  isOpenModal.value = false;
+};
+
+const handleDelete = (deleteIds) => {
+  if (deleteIds && deleteIds.length > 0) {
+    layers.value = layers.value.filter((item) => !deleteIds.includes(item.id));
+  }
+};
 
 onMounted(async () => {
   await getParentLayerGroups();
@@ -132,13 +135,16 @@ onMounted(async () => {
     <LayerGroup
       :layerGroups="joinedLayers"
       @selectLayerGroup="handleLayerGroupSelect"
-      class="layout__layerGroup" />
+      class="layout__layerGroup"
+    />
     <LayerItem
       :layerItems="filteredLayerItems"
       @update:allSelected="handleAllSelected"
       @createLayer="handleOpenModal"
       @editLayer="handleOpenModal"
-      class="layout__layerItem" />
+      @deleteLayer="handleDelete"
+      class="layout__layerItem"
+    />
     <LayerForm
       :isOpen="isOpenModal"
       :method="modalMethod"
@@ -160,7 +166,7 @@ body {
 }
 
 button,
-input[type="checkbox"],
+input[type='checkbox'],
 select {
   cursor: pointer;
 }
@@ -173,7 +179,7 @@ select {
 
   &__layerGroup {
     flex: 0 0 200px;
-    border-right: 1px solid #F2F2F2;
+    border-right: 1px solid #f2f2f2;
     overflow-y: auto;
   }
 
